@@ -1,1 +1,153 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>WB Knowledge Base</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel='stylesheet' href='https://cdn-uicons.flaticon.com/2.1.0/uicons-bold-rounded/css/uicons-bold-rounded.css'>
+    <link rel='stylesheet' href='https://cdn-uicons.flaticon.com/2.1.0/uicons-solid-rounded/css/uicons-solid-rounded.css'>
+    <link href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;600;700;800&display=swap" rel="stylesheet">
+    <style>
+        @font-face { font-family: 'Unifix SP Demo'; src: url('unifix-sp-demo.ttf'); }
+        body { font-family: 'Nunito', sans-serif; background: linear-gradient(180deg, #EAD1E5 0%, #D1B3D6 100%); min-height: 100vh; margin: 0; }
+        .unifix-font { font-family: 'Unifix SP Demo', sans-serif; background: linear-gradient(90deg, #5D3D63 0%, #7E5884 100%); -webkit-background-clip: text; -webkit-text-fill-color: transparent; }
+        .glass-ios { background: rgba(255, 255, 255, 0.35); backdrop-filter: blur(15px); -webkit-backdrop-filter: blur(15px); border: 1px solid rgba(255, 255, 255, 0.4); }
+        .oval-full { border-radius: 9999px; }
+        .soft-shadow { box-shadow: 0 8px 32px rgba(126, 88, 132, 0.15); }
+        .hidden { display: none !important; }
+        .fade-in { animation: fadeIn 0.3s ease-out; }
+        @keyframes fadeIn { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
+        .clickable-btn { cursor: pointer; pointer-events: auto; }
+        #readerContent { scroll-behavior: smooth; }
+        .template-card { background: white; padding: 1rem; border-radius: 1rem; border: 1px solid #e5e7eb; margin-top: 0.5rem; font-style: italic; font-size: 0.875rem; color: #374151; }
+    </style>
+</head>
+<body class="flex flex-col items-center justify-center p-4">
 
+    <div id="login-screen" class="w-full max-w-sm glass-ios p-10 oval-full soft-shadow text-center fade-in">
+        <div class="text-4xl mb-4">🔐</div>
+        <input type="password" id="passInput" placeholder="••••" class="w-full p-4 mb-4 bg-white/40 oval-full outline-none text-center shadow-inner">
+        <button onclick="checkPass()" class="w-full bg-[#7E5884] text-white p-4 oval-full font-bold shadow-lg transition hover:scale-105 uppercase tracking-widest clickable-btn">Войти</button>
+    </div>
+
+    <div id="main-content" class="hidden w-full max-w-3xl flex flex-col items-center fade-in pt-10">
+        <h1 class="text-5xl md:text-6xl font-black text-center mb-10 unifix-font lowercase">моя база знаний</h1>
+
+        <div class="w-full flex flex-col md:flex-row items-center justify-between gap-6 mb-12 text-[#7E5884]">
+            <div class="relative w-full md:w-2/3">
+                <input type="text" onkeyup="searchFolders()" id="folderSearch" placeholder="Я помогу найти всё♡" class="w-full py-4 pl-14 pr-6 glass-ios oval-full outline-none text-gray-700 soft-shadow">
+                <i class="fi fi-br-search-heart absolute left-6 top-1/2 -translate-y-1/2 text-xl"></i>
+            </div>
+            <div class="flex gap-8">
+                <button onclick="openModal('notes-modal')" class="clickable-btn flex flex-col items-center gap-1 hover:scale-110 transition">
+                    <div class="w-14 h-14 glass-ios oval-full flex items-center justify-center shadow-sm pointer-events-none"><i class="fi fi-sr-edit text-2xl"></i></div>
+                    <span class="text-[10px] font-bold uppercase">заметки</span>
+                </button>
+            </div>
+        </div>
+
+        <div class="w-full space-y-4 mb-24" id="foldersContainer"></div>
+    </div>
+
+    <div id="reader-modal" class="hidden fixed inset-0 bg-black/20 backdrop-blur-md flex items-center justify-center p-4 z-[100]">
+        <div class="glass-ios w-full max-w-2xl rounded-[40px] p-8 soft-shadow fade-in max-h-[85vh] flex flex-col">
+            <div class="flex justify-between items-center mb-6">
+                <h3 id="readerTitle" class="text-2xl font-black text-[#5D3D63] lowercase pr-4"></h3>
+                <button onclick="closeModal('reader-modal')" class="text-[#7E5884] text-xl hover:rotate-90 transition clickable-btn">✕</button>
+            </div>
+            <div id="readerContent" class="text-gray-700 leading-relaxed overflow-y-auto pr-2 space-y-4"></div>
+        </div>
+    </div>
+
+    <script>
+        // ==========================================
+        // ВОТ ЗДЕСЬ ТЫ БУДЕШЬ ДОБАВЛЯТЬ СТАТЬИ
+        // ==========================================
+        const KNOWLEDGE_BASE = [
+            {
+                category: "Заказы, логистика и постпродажное обслуживание",
+                articles: [
+                    { isHeader: true, title: "Оформление и доставка" },
+                    { 
+                        title: "Автоматическая замена товара", 
+                        text: `
+                        <p>Если у товара обнаружили брак или он потерялся в процессе доставки, то замена товара может происходить автоматически.</p>
+                        <p>На некоторых товарах в веб-интерфейсе отображается специальный значок замены (иконка тележки со стрелками). У покупателя в профиле его нет.</p>
+                        <div class="bg-amber-50 p-3 rounded-xl border-l-4 border-amber-400 font-bold text-sm">Товар заменяется на точно такой же и по той же стоимости.</div>
+                        <h4 class="font-bold text-[#7E5884] border-t pt-2">Шаблоны ответов:</h4>
+                        <div class="template-card"><b>Почему два товара?</b> Здравствуйте! Один из товаров был повреждён, мы автоматически заменили его на такой же. Доедет один, оплата за один.</div>
+                        <div class="template-card"><b>Почему отменился сам?</b> Здравствуйте! В системе сработала замена. Когда новый товар поехал со склада, старый отменился. Оплатите при получении.</div>
+                        ` 
+                    },
+                    { 
+                        title: "Адрес и график работы пункта выдачи", 
+                        text: `
+                        <p>Здесь можно посмотреть информацию о ПВЗ: адрес, график, отзывы.</p>
+                        <p><b>На сайте:</b> Клик на адрес вверху слева -> Показать на карте.</p>
+                        <p><b>В приложении:</b> Корзина -> Клик на адрес -> Добавить пункт -> Карта.</p>
+                        <h4 class="font-bold text-[#7E5884] border-t pt-2">Шаблоны ответов:</h4>
+                        <div class="template-card"><b>📍 Какой адрес?</b> Адрес пункта выдачи можете посмотреть в разделе «Заказы» в приложении и на сайте. Он показывается над товарами.</div>
+                        <div class="template-card"><b>🚪 Пункт закрыт?</b> Извините, что пункт выдачи был закрыт. Связались с сотрудником, он обещал открыть его в [00:00]. Придите позже.</div>
+                        `
+                    }
+                ]
+            }
+        ];
+
+        // ФУНКЦИИ САЙТА
+        function checkPass() {
+            if (document.getElementById('passInput').value === "1234") {
+                document.getElementById('login-screen').classList.add('hidden');
+                document.getElementById('main-content').classList.remove('hidden');
+                document.body.classList.remove('justify-center');
+                renderBase();
+            }
+        }
+
+        function renderBase() {
+            const container = document.getElementById('foldersContainer');
+            container.innerHTML = KNOWLEDGE_BASE.map((cat, idx) => `
+                <div class="glass-ios oval-full soft-shadow overflow-hidden folder-block fade-in">
+                    <button onclick="toggleFolder('f${idx}', this)" class="w-full flex items-center justify-between p-4 px-8 outline-none hover:bg-white/20 transition clickable-btn">
+                        <div class="flex items-center gap-4">
+                            <i class="fi fi-sr-folder-open text-2xl text-[#7E5884]"></i>
+                            <span class="text-lg font-bold text-gray-800">${cat.category}</span>
+                        </div>
+                        <i class="fi fi-sr-angle-small-down arrow text-xl transition-transform"></i>
+                    </button>
+                    <div id="f${idx}" class="hidden px-14 pb-8 pt-4 space-y-2 border-t border-white/20">
+                        ${cat.articles.map((art, aIdx) => {
+                            if(art.isHeader) return `<div class="pt-4 text-[#7E5884] font-black uppercase text-[10px]">${art.title}</div>`;
+                            return `<div onclick="readArticle(${idx}, ${aIdx})" class="cursor-pointer py-1 text-gray-700 hover:text-[#7E5884] font-medium text-sm">• ${art.title}</div>`;
+                        }).join('')}
+                    </div>
+                </div>`).join('');
+        }
+
+        function readArticle(catIdx, artIdx) {
+            const article = KNOWLEDGE_BASE[catIdx].articles[artIdx];
+            document.getElementById('readerTitle').innerText = article.title;
+            document.getElementById('readerContent').innerHTML = article.text;
+            openModal('reader-modal');
+        }
+
+        function toggleFolder(id, btn) {
+            const content = document.getElementById(id);
+            const arrow = btn.querySelector('.arrow');
+            content.classList.toggle('hidden');
+            btn.parentElement.style.borderRadius = content.classList.contains('hidden') ? '9999px' : '32px';
+            if(arrow) arrow.style.transform = content.classList.contains('hidden') ? 'rotate(0deg)' : 'rotate(180deg)';
+        }
+
+        function searchFolders() {
+            let input = document.getElementById('folderSearch').value.toLowerCase();
+            let blocks = document.getElementsByClassName('folder-block');
+            for (let b of blocks) b.innerText.toLowerCase().includes(input) ? b.classList.remove('hidden') : b.classList.add('hidden');
+        }
+
+        function openModal(id) { document.getElementById(id).classList.remove('hidden'); }
+        function closeModal(id) { document.getElementById(id).classList.add('hidden'); }
+    </script>
+</body>
+</html>
