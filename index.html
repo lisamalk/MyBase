@@ -3,24 +3,33 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>WB Knowledge Base</title>
+    <title>WB Knowledge Base PRO</title>
     <script src="https://cdn.tailwindcss.com"></script>
     <link rel='stylesheet' href='https://cdn-uicons.flaticon.com/2.1.0/uicons-bold-rounded/css/uicons-bold-rounded.css'>
     <link rel='stylesheet' href='https://cdn-uicons.flaticon.com/2.1.0/uicons-solid-rounded/css/uicons-solid-rounded.css'>
     <link href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;600;700;800&display=swap" rel="stylesheet">
     <style>
-        @font-face { font-family: 'Unifix SP Demo'; src: url('unifix-sp-demo.ttf'); }
         body { font-family: 'Nunito', sans-serif; background: linear-gradient(180deg, #EAD1E5 0%, #D1B3D6 100%); min-height: 100vh; margin: 0; }
-        .unifix-font { font-family: 'Unifix SP Demo', sans-serif; background: linear-gradient(90deg, #5D3D63 0%, #7E5884 100%); -webkit-background-clip: text; -webkit-text-fill-color: transparent; }
-        .glass-ios { background: rgba(255, 255, 255, 0.35); backdrop-filter: blur(15px); -webkit-backdrop-filter: blur(15px); border: 1px solid rgba(255, 255, 255, 0.4); }
+        .unifix-font { background: linear-gradient(90deg, #5D3D63 0%, #7E5884 100%); -webkit-background-clip: text; -webkit-text-fill-color: transparent; font-weight: 900; }
+        .glass-ios { background: rgba(255, 255, 255, 0.45); backdrop-filter: blur(20px); -webkit-backdrop-filter: blur(20px); border: 1px solid rgba(255, 255, 255, 0.5); }
         .oval-full { border-radius: 9999px; }
-        .soft-shadow { box-shadow: 0 8px 32px rgba(126, 88, 132, 0.15); }
+        .soft-shadow { box-shadow: 0 8px 32px rgba(126, 88, 132, 0.2); }
         .hidden { display: none !important; }
         .fade-in { animation: fadeIn 0.3s ease-out; }
         @keyframes fadeIn { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
-        .clickable-btn { cursor: pointer; pointer-events: auto; }
-        #readerContent { scroll-behavior: smooth; }
-        .template-card { background: white; padding: 1rem; border-radius: 1rem; border: 1px solid #e5e7eb; margin-top: 0.5rem; font-style: italic; font-size: 0.875rem; color: #374151; }
+        
+        /* Стили контента в ридере */
+        #readerContent h1, #readerContent h2 { font-weight: 800; color: #5D3D63; margin-top: 1.5rem; border-bottom: 2px solid #EAD1E5; padding-bottom: 0.5rem; }
+        #readerContent h3, #readerContent h4 { font-weight: 700; color: #7E5884; margin-top: 1.2rem; }
+        .template-card { background: white; padding: 1.2rem; border-radius: 1.2rem; border-left: 5px solid #7E5884; margin: 1rem 0; cursor: pointer; transition: all 0.2s; position: relative; font-size: 0.9rem; color: #374151; }
+        .template-card:hover { transform: scale(1.01); background: #fdfaff; }
+        .template-card::after { content: 'клик - копировать'; position: absolute; bottom: 5px; right: 10px; font-size: 8px; opacity: 0.4; text-transform: uppercase; }
+        
+        .warning-box { background: #fff9e6; border-left: 4px solid #f59e0b; padding: 1rem; border-radius: 0.8rem; margin: 1rem 0; font-size: 0.9rem; }
+        .nav-link { color: #7E5884; text-decoration: underline; cursor: pointer; font-weight: 600; display: block; margin: 4px 0; font-size: 0.85rem; }
+        .fav-btn.active { color: #ec4899 !important; }
+        .custom-scrollbar::-webkit-scrollbar { width: 6px; }
+        .custom-scrollbar::-webkit-scrollbar-thumb { background: #D1B3D6; border-radius: 10px; }
     </style>
 </head>
 <body class="flex flex-col items-center justify-center p-4">
@@ -28,122 +37,230 @@
     <div id="login-screen" class="w-full max-w-sm glass-ios p-10 oval-full soft-shadow text-center fade-in">
         <div class="text-4xl mb-4">🔐</div>
         <input type="password" id="passInput" placeholder="••••" class="w-full p-4 mb-4 bg-white/40 oval-full outline-none text-center shadow-inner">
-        <button onclick="checkPass()" class="w-full bg-[#7E5884] text-white p-4 oval-full font-bold shadow-lg transition hover:scale-105 uppercase tracking-widest clickable-btn">Войти</button>
+        <button onclick="checkPass()" class="w-full bg-[#7E5884] text-white p-4 oval-full font-bold shadow-lg hover:scale-105 transition uppercase tracking-widest">Войти</button>
     </div>
 
     <div id="main-content" class="hidden w-full max-w-3xl flex flex-col items-center fade-in pt-10">
-        <h1 class="text-5xl md:text-6xl font-black text-center mb-10 unifix-font lowercase">моя база знаний</h1>
+        <h1 class="text-5xl md:text-6xl text-center mb-10 unifix-font lowercase">умная база</h1>
 
-        <div class="w-full flex flex-col md:flex-row items-center justify-between gap-6 mb-12 text-[#7E5884]">
+        <div class="w-full flex flex-col md:flex-row items-center justify-between gap-6 mb-12">
             <div class="relative w-full md:w-2/3">
-                <input type="text" onkeyup="searchFolders()" id="folderSearch" placeholder="Я помогу найти всё♡" class="w-full py-4 pl-14 pr-6 glass-ios oval-full outline-none text-gray-700 soft-shadow">
-                <i class="fi fi-br-search-heart absolute left-6 top-1/2 -translate-y-1/2 text-xl"></i>
+                <input type="text" onkeyup="smartSearch()" id="searchInput" placeholder="Ищу по тексту и заголовкам..." class="w-full py-4 pl-14 pr-6 glass-ios oval-full outline-none text-gray-700 soft-shadow">
+                <i class="fi fi-br-search-heart absolute left-6 top-1/2 -translate-y-1/2 text-[#7E5884]"></i>
             </div>
-            <div class="flex gap-8">
-                <button onclick="openModal('notes-modal')" class="clickable-btn flex flex-col items-center gap-1 hover:scale-110 transition">
-                    <div class="w-14 h-14 glass-ios oval-full flex items-center justify-center shadow-sm pointer-events-none"><i class="fi fi-sr-edit text-2xl"></i></div>
-                    <span class="text-[10px] font-bold uppercase">заметки</span>
+            <div class="flex gap-4">
+                <button onclick="openModal('notes-modal')" class="flex flex-col items-center group">
+                    <div class="w-12 h-12 glass-ios oval-full flex items-center justify-center group-hover:scale-110 transition"><i class="fi fi-sr-edit text-[#7E5884]"></i></div>
+                    <span class="text-[10px] font-bold uppercase mt-1">Заметки</span>
+                </button>
+                <button onclick="showFavoritesList()" class="flex flex-col items-center group">
+                    <div class="w-12 h-12 glass-ios oval-full flex items-center justify-center group-hover:scale-110 transition"><i class="fi fi-sr-heart text-[#ec4899]"></i></div>
+                    <span class="text-[10px] font-bold uppercase mt-1">Избранное</span>
                 </button>
             </div>
         </div>
 
-        <div class="w-full space-y-4 mb-24" id="foldersContainer"></div>
+        <div id="foldersContainer" class="w-full space-y-4 mb-24"></div>
     </div>
 
-    <div id="reader-modal" class="hidden fixed inset-0 bg-black/20 backdrop-blur-md flex items-center justify-center p-4 z-[100]">
-        <div class="glass-ios w-full max-w-2xl rounded-[40px] p-8 soft-shadow fade-in max-h-[85vh] flex flex-col">
-            <div class="flex justify-between items-center mb-6">
-                <h3 id="readerTitle" class="text-2xl font-black text-[#5D3D63] lowercase pr-4"></h3>
-                <button onclick="closeModal('reader-modal')" class="text-[#7E5884] text-xl hover:rotate-90 transition clickable-btn">✕</button>
+    <div id="reader-modal" class="hidden fixed inset-0 bg-black/40 backdrop-blur-md flex items-center justify-center p-4 z-[100]">
+        <div class="glass-ios w-full max-w-4xl rounded-[40px] p-8 soft-shadow fade-in max-h-[90vh] flex flex-col">
+            <div class="flex justify-between items-start mb-6">
+                <div>
+                    <h3 id="readerTitle" class="text-3xl font-black text-[#5D3D63] lowercase mb-2"></h3>
+                    <button id="favBtn" onclick="toggleFavorite()" class="flex items-center gap-2 text-sm font-bold text-gray-500 hover:text-[#ec4899] transition">
+                        <i class="fi fi-sr-heart text-lg"></i> <span>В избранное</span>
+                    </button>
+                </div>
+                <button onclick="closeModal('reader-modal')" class="text-[#7E5884] text-2xl hover:rotate-90 transition">✕</button>
             </div>
-            <div id="readerContent" class="text-gray-700 leading-relaxed overflow-y-auto pr-2 space-y-4"></div>
+            <div id="readerContent" class="text-gray-800 leading-relaxed overflow-y-auto pr-4 custom-scrollbar"></div>
+        </div>
+    </div>
+
+    <div id="notes-modal" class="hidden fixed inset-0 bg-black/40 backdrop-blur-md flex items-center justify-center p-4 z-[100]">
+        <div class="glass-ios w-full max-w-lg rounded-[40px] p-8 soft-shadow">
+            <div class="flex justify-between items-center mb-4">
+                <h3 class="text-2xl font-black text-[#5D3D63]">Личные заметки</h3>
+                <button onclick="closeModal('notes-modal')" class="text-[#7E5884]">✕</button>
+            </div>
+            <textarea id="notesArea" oninput="localStorage.setItem('wb_notes', this.value)" class="w-full h-80 bg-white/50 rounded-3xl p-6 outline-none shadow-inner"></textarea>
         </div>
     </div>
 
     <script>
-        // ==========================================
-        // ВОТ ЗДЕСЬ ТЫ БУДЕШЬ ДОБАВЛЯТЬ СТАТЬИ
-        // ==========================================
+        let currentArticle = null;
+        let favorites = JSON.parse(localStorage.getItem('wb_favs') || "[]");
+
         const KNOWLEDGE_BASE = [
             {
-                category: "Заказы, логистика и постпродажное обслуживание",
+                category: "1. Задержки и Проблемные ситуации 🚩",
                 articles: [
-                    { isHeader: true, title: "Оформление и доставка" },
-                    { 
-                        title: "Автоматическая замена товара", 
+                    {
+                        title: "Задержка доставки в России",
                         text: `
-                        <p>Если у товара обнаружили брак или он потерялся в процессе доставки, то замена товара может происходить автоматически.</p>
-                        <p>На некоторых товарах в веб-интерфейсе отображается специальный значок замены (иконка тележки со стрелками). У покупателя в профиле его нет.</p>
-                        <div class="bg-amber-50 p-3 rounded-xl border-l-4 border-amber-400 font-bold text-sm">Товар заменяется на точно такой же и по той же стоимости.</div>
-                        <h4 class="font-bold text-[#7E5884] border-t pt-2">Шаблоны ответов:</h4>
-                        <div class="template-card"><b>Почему два товара?</b> Здравствуйте! Один из товаров был повреждён, мы автоматически заменили его на такой же. Доедет один, оплата за один.</div>
-                        <div class="template-card"><b>Почему отменился сам?</b> Здравствуйте! В системе сработала замена. Когда новый товар поехал со склада, старый отменился. Оплатите при получении.</div>
-                        ` 
-                    },
-                    { 
-                        title: "Адрес и график работы пункта выдачи", 
+                        <div class="warning-box">
+                            <b>Быстрая навигация:</b>
+                            <a class="nav-link" href="#logic">Логика проверки</a>
+                            <a class="nav-link" href="#wait">Промежуточные шаблоны</a>
+                            <a class="nav-link" href="#templates">Шаблоны ответа (1-7)</a>
+                            <a class="nav-link" href="#ridordo">Перезаказ (rid ordo)</a>
+                        </div>
+                        <h2 id="logic">Логика проверки</h2>
+                        <p>При задержке важно оценить параметры: КБТ ли это? Кто доставит (WB или продавец)? Нарушен ли срок? Кнопка отмены появится на 11-й день задержки.</p>
+                        <h2 id="wait">Промежуточные шаблоны</h2>
+                        <div class="template-card">Здравствуйте! Проверяю информацию по вашему вопросу. Это займёт около 5 минут. Подождите, пожалуйста.</div>
+                        <h2 id="templates">Шаблон 5: Заказ задерживается</h2>
+                        <div class="template-card">Ваш товар приедет в течение [количество дней]. Доставка задерживается, потому что [укажите причину]. Простите за опоздание...</div>
+                        <h2 id="ridordo">Перезаказ (rid ordo)</h2>
+                        <p>Условия: списан по ШК, некомплект > 2 дней, стоимость <= 5000 ₽. Идем к супервайзеру.</p>`
+                    }
+                ]
+            },
+            {
+                category: "2. Все способы доставки 🚚",
+                articles: [
+                    {
+                        title: "Способы доставки (Полный гид)",
                         text: `
-                        <p>Здесь можно посмотреть информацию о ПВЗ: адрес, график, отзывы.</p>
-                        <p><b>На сайте:</b> Клик на адрес вверху слева -> Показать на карте.</p>
-                        <p><b>В приложении:</b> Корзина -> Клик на адрес -> Добавить пункт -> Карта.</p>
-                        <h4 class="font-bold text-[#7E5884] border-t pt-2">Шаблоны ответов:</h4>
-                        <div class="template-card"><b>📍 Какой адрес?</b> Адрес пункта выдачи можете посмотреть в разделе «Заказы» в приложении и на сайте. Он показывается над товарами.</div>
-                        <div class="template-card"><b>🚪 Пункт закрыт?</b> Извините, что пункт выдачи был закрыт. Связались с сотрудником, он обещал открыть его в [00:00]. Придите позже.</div>
-                        `
+                        <div class="warning-box">
+                            <b>Разделы:</b>
+                            <a class="nav-link" href="#geo">География (Страны)</a>
+                            <a class="nav-link" href="#pvz">ПВЗ (Типы и получение)</a>
+                            <a class="nav-link" href="#cour">Курьерская доставка</a>
+                            <a class="nav-link" href="#cars">Машины и Дилеры</a>
+                            <a class="nav-link" href="#flowers">Цветы и Еаптека</a>
+                            <a class="nav-link" href="#postamats">Постаматы и Киоски</a>
+                        </div>
+                        <h2 id="geo">География</h2>
+                        <p><b>ПВЗ + Курьер:</b> РФ, РБ, УЗ, КЗ, КГ, АМ. <b>Израиль:</b> только курьер. <b>Таджикистан/Грузия:</b> только ПВЗ.</p>
+                        <h2 id="pvz">Типы ПВЗ</h2>
+                        <p>W — фирменный ПВЗ, Домик — партнерский ППВЗ. Для клиента разницы нет.</p>
+                        <h2 id="cour">Курьер</h2>
+                        <div class="template-card"><b>Инструкция курьерской доставки из ПВЗ:</b> Открыть раздел «Заказы» → Вызвать курьера. Доступно, если адрес до 2 км от ПВЗ.</div>
+                        <h2 id="cars">Продажа машин</h2>
+                        <p>Цена на сайте окончательная. Менеджер свяжется сам. Код из приложения называть только ПОСЛЕ осмотра.</p>
+                        <div class="template-card"><b>FAQ Машины:</b> При получении можно осмотреть автомобиль. В случае дефектов (вмятины, царапины) можно отказаться.</div>
+                        <h2 id="flowers">Цветы и Еаптека</h2>
+                        <p>Цветы: предоплата. Аптека: только безрецептурные, получение только в руки.</p>
+                        <div class="template-card"><b>Задержка Еаптеки:</b> Напишите продавцу (3 точки рядом с товаром) или позвоните: +7 495 790 77 11.</div>
+                        <h2 id="postamats">Постаматы (Москва/МО)</h2>
+                        <p>Срок хранения 3 дня. Код в уведомлениях (колокольчик) или в Заказах (обновляется в 00:00).</p>`
                     }
                 ]
             }
         ];
 
-        // ФУНКЦИИ САЙТА
         function checkPass() {
             if (document.getElementById('passInput').value === "1234") {
                 document.getElementById('login-screen').classList.add('hidden');
                 document.getElementById('main-content').classList.remove('hidden');
-                document.body.classList.remove('justify-center');
-                renderBase();
+                document.getElementById('notesArea').value = localStorage.getItem('wb_notes') || "";
+                renderFolders();
             }
         }
 
-        function renderBase() {
+        function renderFolders() {
             const container = document.getElementById('foldersContainer');
             container.innerHTML = KNOWLEDGE_BASE.map((cat, idx) => `
-                <div class="glass-ios oval-full soft-shadow overflow-hidden folder-block fade-in">
-                    <button onclick="toggleFolder('f${idx}', this)" class="w-full flex items-center justify-between p-4 px-8 outline-none hover:bg-white/20 transition clickable-btn">
+                <div class="glass-ios oval-full soft-shadow overflow-hidden folder-block">
+                    <button onclick="toggleFolder('f${idx}', this)" class="w-full flex items-center justify-between p-5 px-8 outline-none hover:bg-white/30 transition">
                         <div class="flex items-center gap-4">
-                            <i class="fi fi-sr-folder-open text-2xl text-[#7E5884]"></i>
-                            <span class="text-lg font-bold text-gray-800">${cat.category}</span>
+                            <i class="fi fi-sr-folder text-2xl text-[#7E5884]"></i>
+                            <span class="text-lg font-bold text-gray-800 cat-title">${cat.category}</span>
                         </div>
-                        <i class="fi fi-sr-angle-small-down arrow text-xl transition-transform"></i>
+                        <i class="fi fi-sr-angle-small-down arrow transition-transform"></i>
                     </button>
-                    <div id="f${idx}" class="hidden px-14 pb-8 pt-4 space-y-2 border-t border-white/20">
-                        ${cat.articles.map((art, aIdx) => {
-                            if(art.isHeader) return `<div class="pt-4 text-[#7E5884] font-black uppercase text-[10px]">${art.title}</div>`;
-                            return `<div onclick="readArticle(${idx}, ${aIdx})" class="cursor-pointer py-1 text-gray-700 hover:text-[#7E5884] font-medium text-sm">• ${art.title}</div>`;
-                        }).join('')}
+                    <div id="f${idx}" class="folder-content hidden px-14 pb-6 pt-2 space-y-3 border-t border-white/20">
+                        ${cat.articles.map(art => `
+                            <div onclick="openArticle('${art.title}')" class="art-item cursor-pointer text-gray-700 hover:text-[#7E5884] font-medium text-sm flex items-center justify-between" 
+                                 data-body="${art.text.replace(/<[^>]*>/g, '').toLowerCase()}">
+                                <span>• ${art.title}</span>
+                                ${favorites.includes(art.title) ? '<i class="fi fi-sr-heart text-[#ec4899] text-[10px]"></i>' : ''}
+                            </div>
+                        `).join('')}
                     </div>
-                </div>`).join('');
+                </div>
+            `).join('');
         }
 
-        function readArticle(catIdx, artIdx) {
-            const article = KNOWLEDGE_BASE[catIdx].articles[artIdx];
-            document.getElementById('readerTitle').innerText = article.title;
-            document.getElementById('readerContent').innerHTML = article.text;
+        function smartSearch() {
+            const query = document.getElementById('searchInput').value.toLowerCase();
+            document.querySelectorAll('.folder-block').forEach(folder => {
+                const title = folder.querySelector('.cat-title').innerText.toLowerCase();
+                const articles = folder.querySelectorAll('.art-item');
+                let foundInArt = false;
+
+                articles.forEach(art => {
+                    const artTitle = art.innerText.toLowerCase();
+                    const artText = art.getAttribute('data-body');
+                    if (artTitle.includes(query) || artText.includes(query)) {
+                        art.classList.remove('hidden');
+                        foundInArt = true;
+                    } else {
+                        art.classList.add('hidden');
+                    }
+                });
+
+                if (title.includes(query) || foundInArt) {
+                    folder.classList.remove('hidden');
+                    if (query.length > 2 && foundInArt) {
+                        folder.querySelector('.folder-content').classList.remove('hidden');
+                        folder.querySelector('.arrow').style.transform = 'rotate(180deg)';
+                    }
+                } else {
+                    folder.classList.add('hidden');
+                }
+            });
+            if (!query) renderFolders();
+        }
+
+        function openArticle(title) {
+            let art = null;
+            KNOWLEDGE_BASE.forEach(c => {
+                const found = c.articles.find(a => a.title === title);
+                if(found) art = found;
+            });
+            currentArticle = art;
+            document.getElementById('readerTitle').innerText = art.title;
+            document.getElementById('readerContent').innerHTML = art.text;
+            
+            const favBtn = document.getElementById('favBtn');
+            favBtn.classList.toggle('active', favorites.includes(title));
+            favBtn.querySelector('span').innerText = favorites.includes(title) ? 'В избранном' : 'В избранное';
+
+            setTimeout(() => {
+                document.querySelectorAll('.template-card').forEach(card => {
+                    card.onclick = () => {
+                        const txt = card.innerText.replace('клик - копировать', '').trim();
+                        navigator.clipboard.writeText(txt);
+                        const old = card.innerHTML;
+                        card.innerHTML = "<b class='text-green-500'>СКОПИРОВАНО!</b>";
+                        setTimeout(() => card.innerHTML = old, 800);
+                    };
+                });
+            }, 100);
             openModal('reader-modal');
         }
 
-        function toggleFolder(id, btn) {
-            const content = document.getElementById(id);
-            const arrow = btn.querySelector('.arrow');
-            content.classList.toggle('hidden');
-            btn.parentElement.style.borderRadius = content.classList.contains('hidden') ? '9999px' : '32px';
-            if(arrow) arrow.style.transform = content.classList.contains('hidden') ? 'rotate(0deg)' : 'rotate(180deg)';
+        function toggleFavorite() {
+            const t = currentArticle.title;
+            favorites.includes(t) ? favorites = favorites.filter(f => f !== t) : favorites.push(t);
+            localStorage.setItem('wb_favs', JSON.stringify(favorites));
+            openArticle(t);
+            renderFolders();
         }
 
-        function searchFolders() {
-            let input = document.getElementById('folderSearch').value.toLowerCase();
-            let blocks = document.getElementsByClassName('folder-block');
-            for (let b of blocks) b.innerText.toLowerCase().includes(input) ? b.classList.remove('hidden') : b.classList.add('hidden');
+        function showFavoritesList() {
+            if (favorites.length === 0) return alert("Избранное пусто");
+            alert("Ваше избранное:\n• " + favorites.join("\n• "));
+        }
+
+        function toggleFolder(id, btn) {
+            const c = document.getElementById(id);
+            const a = btn.querySelector('.arrow');
+            c.classList.toggle('hidden');
+            a.style.transform = c.classList.contains('hidden') ? 'rotate(0deg)' : 'rotate(180deg)';
         }
 
         function openModal(id) { document.getElementById(id).classList.remove('hidden'); }
